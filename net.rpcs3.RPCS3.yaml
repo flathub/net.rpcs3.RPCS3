@@ -10,7 +10,9 @@ rename-desktop-file: rpcs3.desktop
 rename-appdata-file: rpcs3.metainfo.xml
 rename-icon: rpcs3
 finish-args:
-  - --device=all
+  - --device=dri
+  - --device=input
+  - --device-if=all:!has-input-device
   - --filesystem=home:ro
   - --filesystem=/media
   - --filesystem=/run/media
@@ -20,8 +22,6 @@ finish-args:
   - --socket=pulseaudio
   - --socket=wayland
   - --share=network
-  - --talk-name=org.freedesktop.ScreenSaver
-  - --talk-name=org.mate.ScreenSaver
 
 modules:
   - shared-modules/glu/glu-9.json
