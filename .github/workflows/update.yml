@@ -13,7 +13,11 @@ jobs:
       - name: Check for branch update
         run: |
           CURRENT_SHA=$(yq -r '.modules[-1].sources[0].commit' net.rpcs3.RPCS3.yaml)
-          LATEST_SHA=$(curl -s https://api.github.com/repos/RPCS3/rpcs3/branches/master | jq -r .commit.sha)
+          LATEST_SHA=$(gh api repos/RPCS3/rpcs3/branches/master --jq .commit.sha)
+          if [ -z "${LATEST_SHA}" ] || [ "${LATEST_SHA}" = "null" ]; then
+            echo "::error::Could not resolve latest RPCS3 commit"
+            exit 1
+          fi
           echo "Current RPCS3 commit: ${CURRENT_SHA}"
           echo "Latest RPCS3 commit: ${LATEST_SHA}"
           if ! grep "${LATEST_SHA}" net.rpcs3.RPCS3.yaml > /dev/null; then
@@ -22,7 +26,7 @@ jobs:
             echo "latest_commit=${LATEST_SHA}" >> "$GITHUB_OUTPUT"
 
             echo "Updating manifest with new commit hash."
-            sed -e "s/commit: .\+/commit: ${LATEST_SHA}/" -i net.rpcs3.RPCS3.yaml
+            sed -e "/rpcs3\.git/,/commit:/ s/commit: .\+/commit: ${LATEST_SHA}/" -i net.rpcs3.RPCS3.yaml
           fi
         id: update
 
