@@ -20,7 +20,7 @@ jobs:
           fi
           echo "Current RPCS3 commit: ${CURRENT_SHA}"
           echo "Latest RPCS3 commit: ${LATEST_SHA}"
-          if ! grep "${LATEST_SHA}" net.rpcs3.RPCS3.yaml > /dev/null; then
+          if ! grep -q "${LATEST_SHA}" net.rpcs3.RPCS3.yaml; then
             echo "updated=true" >> "$GITHUB_OUTPUT"
             echo "current_commit=${CURRENT_SHA}" >> "$GITHUB_OUTPUT"
             echo "latest_commit=${LATEST_SHA}" >> "$GITHUB_OUTPUT"
