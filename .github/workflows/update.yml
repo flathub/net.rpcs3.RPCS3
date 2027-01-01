@@ -11,9 +11,10 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Check for branch update
+        id: update
         run: |
           CURRENT_SHA=$(yq -r '.modules[-1].sources[0].commit' net.rpcs3.RPCS3.yaml)
-          LATEST_SHA=$(gh api repos/RPCS3/rpcs3/branches/master --jq .commit.sha)
+          LATEST_SHA=$(git ls-remote https://github.com/RPCS3/rpcs3 master | cut -f1)
           if [ -z "${LATEST_SHA}" ] || [ "${LATEST_SHA}" = "null" ]; then
             echo "::error::Could not resolve latest RPCS3 commit"
             exit 1
@@ -28,7 +29,6 @@ jobs:
             echo "Updating manifest with new commit hash."
             sed -e "/rpcs3\.git/,/commit:/ s/commit: .\+/commit: ${LATEST_SHA}/" -i net.rpcs3.RPCS3.yaml
           fi
-        id: update
 
       - name: Create Pull Request
         if: steps.update.outputs.updated == 'true'
